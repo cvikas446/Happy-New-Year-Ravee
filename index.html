@@ -298,4 +298,377 @@
     /* Modals */
     .modal {
       position: fixed;
-      
+      inset: 0;
+      z-index: 20;
+      background: rgba(4, 6, 18, 0.86);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal.open { display: flex; }
+
+    .modal-inner {
+      width: min(92vw, 410px);
+      background: #141936;
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-inner h2 {
+      font-family: 'Fredoka', sans-serif;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .modal-inner p {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .lb-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 2px solid rgba(255, 209, 102, 0.35);
+      box-shadow: 0 0 28px rgba(255, 107, 157, 0.25);
+    }
+
+    .lb-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 230, 195, 0.08) 0%, rgba(255, 120, 160, 0.16) 72%, rgba(30, 12, 28, 0.32) 100%);
+      mix-blend-mode: soft-light;
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 58dvh;
+      object-fit: cover;
+      display: block;
+      image-rendering: -webkit-optimize-contrast;
+      filter: contrast(1.08) saturate(1.2) brightness(1.07) sepia(0.06) hue-rotate(-3deg);
+    }
+
+    .lightbox-quote {
+      font-family: 'Satisfy', cursive;
+      font-size: 1.35rem;
+      color: #ffe3ef;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .lightbox-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <main class="hud">
+    <span class="badge" id="badgeText">Tap anywhere for fireworks ✨</span>
+    <h1 class="year-title" id="yearTitle">2027</h1>
+    <div class="subtitle" id="subTitle">Happy New Year, My Darling Ravee</div>
+
+    <section class="card interactive">
+      <div class="countdown">
+        <div class="unit"><span class="num" id="d">00</span><span class="lbl">Days</span></div>
+        <div class="unit"><span class="num" id="h">00</span><span class="lbl">Hrs</span></div>
+        <div class="unit"><span class="num" id="m">00</span><span class="lbl">Min</span></div>
+        <div class="unit"><span class="num" id="s">00</span><span class="lbl">Sec</span></div>
+      </div>
+      <p class="message" id="mainMsg"></p>
+    </section>
+
+    <nav class="moment-tabs interactive" id="momentTabs"></nav>
+    <div class="photo-count" id="photoCount"></div>
+
+    <section class="gallery-grid interactive" id="gallery"></section>
+
+    <div class="btn-row interactive">
+      <button class="btn" id="boomBtn">Launch Finale 🎆</button>
+      <button class="btn btn-secondary" id="wishBtn">Open 2027 Promise 💌</button>
+      <button class="btn btn-secondary" id="soundBtn">Sound: Off 🔇</button>
+    </div>
+
+    <div class="signoff" id="signOff"></div>
+    <div class="hint">Tip: Tap any photo to see it in full glow • Tap the sky for fireworks</div>
+  </main>
+
+  <div class="modal interactive" id="wishModal">
+    <div class="modal-inner">
+      <h2>My 2027 Promise</h2>
+      <p id="modalBody"></p>
+      <button class="btn" id="closeModal">Always Yours ❤️</button>
+    </div>
+  </div>
+
+  <div class="modal interactive" id="photoModal">
+    <div class="modal-inner">
+      <div class="badge" id="lbMoment" style="margin-bottom:8px;"></div>
+      <div class="lb-wrap">
+        <img id="lbImg" class="lightbox-img" src="" alt="Memory" />
+      </div>
+      <p id="lbQuote" class="lightbox-quote"></p>
+      <div class="lightbox-nav">
+        <button class="btn btn-secondary" id="prevPhoto">← Prev</button>
+        <button class="btn" id="closePhoto">Close</button>
+        <button class="btn btn-secondary" id="nextPhoto">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== ALL 20 EXACT FILENAMES FROM YOUR index.html.zip =====
+    const CONFIG = {
+      herName: "Ravee",
+      fromName: "Vikas",
+      targetYear: 2027,
+      targetDateISO: "2027-01-01T00:00:00+05:30",
+      mainMessage: "Every year gets brighter because you're in it. Here are 20 little pieces of my heart—warmed in golden glow just like how you light up my life. Happy New Year 2027, my Bachaa.",
+      promises: [
+        "I promise to always be your safe place and biggest cheerleader.",
+        "I promise a Goa wale beach pe haath mein haath & a pyaari si dinner date.",
+        "I promise to keep making you laugh, even on your sleepy mornings.",
+        "You're my Bachaa, my everything — I'll always be with you."
+      ],
+      photos: [
+        // --- First Smiles ---
+        { moment: "First Smiles", src: "02f7c707-a8b6-4dca-96fe-01edc863d91f.jpg", quote: "One smile from you, and my whole day softens into peace." },
+        { moment: "First Smiles", src: "041e67d6-2fc3-4381-aa9a-69e4c45b7506.jpg", quote: "Tumhari saadgi mein hi meri poori duniya basti hai." },
+        { moment: "First Smiles", src: "05c2e919-06e1-4492-b4cb-d0d062d70cfb.jpg", quote: "Every time I look at you, I still fall a little harder." },
+        { moment: "First Smiles", src: "089c2287-ed21-459f-88c7-5f81506fbba3.jpg", quote: "You turned ordinary moments into my favorite memories." },
+        { moment: "First Smiles", src: "1ac62dbe-77b1-4db2-8908-1a22f4c8987f.jpg", quote: "Still wondering how I got this lucky to call you mine." },
+
+        // --- Cozy Moments ---
+        { moment: "Cozy Moments", src: "1fba002e-a5b3-4244-b5b5-65e8b7e72d6c.jpg", quote: "Thakaan chahe jitni bhi ho, tumhara naam sunte hi sab halka lagta hai." },
+        { moment: "Cozy Moments", src: "25c5067c-fa6f-4261-a6bc-70ded81ba146.jpg", quote: "With you, even doing nothing feels like a warm hug." },
+        { moment: "Cozy Moments", src: "4126917d-5021-4452-aeb7-dab3173a7ea1.jpg", quote: "Your laugh is honestly my favorite song on repeat." },
+        { moment: "Cozy Moments", src: "560ed674-5bd3-4f33-9299-c3a518ab1337.jpg", quote: "Sone se pehle tumhari aawaz hi mera sabse pyaara sukoon hai." },
+        { moment: "Cozy Moments", src: "65bf5093-a772-4729-a892-cd065e28700b.jpg", quote: "Two hearts, one silly frame, endless happiness." },
+
+        // --- Adventures & Us ---
+        { moment: "Adventures", src: "6d70b777-c380-4672-af15-da15b1dad1c9.jpg", quote: "From train windows to sunsets, every mile is better with you." },
+        { moment: "Adventures", src: "86330158-f040-4331-bf01-aa5fca9d04d2.jpg", quote: "Next stop: Goa wale beach pe haath mein haath." },
+        { moment: "Adventures", src: "a815a538-7e04-46f1-9c7e-885db1d0fc4c.jpg", quote: "You're my favorite travel partner and my home all at once." },
+        { moment: "Adventures", src: "b0e776b3-584f-4df5-839b-67f9e9d54e53.jpg", quote: "Tum khush rehti ho na, toh mera din apne aap ban jaata hai." },
+        { moment: "Adventures", src: "b81b45d4-cacd-4df3-9983-ea956ea0df1b.jpg", quote: "Wherever life takes us, let's walk there together." },
+
+        // --- Forever 2027 ---
+        { moment: "Forever Us", src: "bc07b91c-33d6-4f3f-8ac5-d3e96e111d65.jpg", quote: "In a noisy world, you are my calmest peace." },
+        { moment: "Forever Us", src: "c472ebab-9a7a-4809-91b6-5594bba26250.jpg", quote: "No distance can ever shrink what I feel for you, Bachaa." },
+        { moment: "Forever Us", src: "e1a16e41-b414-4e1a-8c8c-a281be97a829.jpg", quote: "My loving sweetheart, you complete me in every way." },
+        { moment: "Forever Us", src: "e1e61503-445d-4b2e-96ad-f144229c7435.jpg", quote: "Thank you for being my safe place, my love, my Ravee." },
+        { moment: "Forever Us", src: "f2f79387-7952-49ec-b9af-6893394fcec6.jpg", quote: "Happy New Year 2027—my today, tomorrow, and always." }
+      ]
+    };
+    // ==========================================================
+
+    document.getElementById("yearTitle").textContent = CONFIG.targetYear;
+    document.getElementById("subTitle").textContent = `Happy New Year, My Darling ${CONFIG.herName}`;
+    document.getElementById("mainMsg").textContent = CONFIG.mainMessage;
+    document.getElementById("signOff").textContent = `— Forever yours, ${CONFIG.fromName}`;
+
+    // Moment Filter Tabs
+    const moments = ["All 20", ...new Set(CONFIG.photos.map(p => p.moment))];
+    let activeMoment = "All 20";
+    let filteredPhotos = [...CONFIG.photos];
+    let currentIndex = 0;
+
+    const tabsEl = document.getElementById("momentTabs");
+    const galleryEl = document.getElementById("gallery");
+    const countEl = document.getElementById("photoCount");
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      moments.forEach(m => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (m === activeMoment ? " active" : "");
+        btn.textContent = m;
+        btn.addEventListener("click", () => {
+          activeMoment = m;
+          renderTabs();
+          renderGallery();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderGallery() {
+      filteredPhotos = activeMoment === "All 20"
+        ? [...CONFIG.photos]
+        : CONFIG.photos.filter(p => p.moment === activeMoment);
+
+      countEl.textContent = `Showing ${filteredPhotos.length} moment${filteredPhotos.length === 1 ? "" : "s"}`;
+      galleryEl.innerHTML = "";
+
+      filteredPhotos.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "polaroid";
+        card.style.setProperty("--r", `${(idx % 2 === 0 ? -1 : 1) * (1 + (idx % 3) * 0.7)}deg`);
+        card.innerHTML = `
+          <div class="photo-wrap">
+            <img class="enhanced-img" src="${p.src}" alt="${p.quote}" loading="lazy" onerror="this.style.opacity='0.3'">
+          </div>
+          <span class="moment-tag">${p.moment}</span>
+          <p class="quote">${p.quote}</p>
+        `;
+        card.addEventListener("click", () => openLightbox(idx));
+        galleryEl.appendChild(card);
+      });
+    }
+
+    // Lightbox
+    const photoModal = document.getElementById("photoModal");
+    function openLightbox(idx) {
+      currentIndex = (idx + filteredPhotos.length) % filteredPhotos.length;
+      const p = filteredPhotos[currentIndex];
+      document.getElementById("lbMoment").textContent = `${p.moment} • ${currentIndex + 1}/${filteredPhotos.length}`;
+      document.getElementById("lbImg").src = p.src;
+      document.getElementById("lbQuote").textContent = `"${p.quote}"`;
+      photoModal.classList.add("open");
+    }
+    document.getElementById("closePhoto").addEventListener("click", () => photoModal.classList.remove("open"));
+    document.getElementById("prevPhoto").addEventListener("click", () => openLightbox(currentIndex - 1));
+    document.getElementById("nextPhoto").addEventListener("click", () => openLightbox(currentIndex + 1));
+    photoModal.addEventListener("click", (e) => { if (e.target === photoModal) photoModal.classList.remove("open"); });
+
+    renderTabs();
+    renderGallery();
+
+    // Countdown
+    const targetTime = new Date(CONFIG.targetDateISO).getTime();
+    function updateCountdown() {
+      const diff = targetTime - Date.now();
+      if (diff <= 0) {
+        document.getElementById("badgeText").textContent = `It's ${CONFIG.targetYear}! 🎉`;
+        ["d","h","m","s"].forEach(id => document.getElementById(id).textContent = "00");
+        return;
+      }
+      document.getElementById("d").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+      document.getElementById("h").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+      document.getElementById("m").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      document.getElementById("s").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Sound Toggle
+    let audioCtx = null, soundOn = false;
+    const soundBtn = document.getElementById("soundBtn");
+    soundBtn.addEventListener("click", () => {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "Sound: On 🔊" : "Sound: Off 🔇";
+      if (soundOn) playPop(520);
+    });
+    function playPop(freq = 360) {
+      if (!soundOn || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(90, audioCtx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.22);
+    }
+
+    // Promise Modal
+    let pIndex = 0;
+    const wishModal = document.getElementById("wishModal");
+    document.getElementById("wishBtn").addEventListener("click", () => {
+      document.getElementById("modalBody").textContent = CONFIG.promises[pIndex % CONFIG.promises.length];
+      pIndex++;
+      wishModal.classList.add("open");
+      burst(W / 2, H / 2, 42);
+    });
+    document.getElementById("closeModal").addEventListener("click", () => wishModal.classList.remove("open"));
+    wishModal.addEventListener("click", (e) => { if (e.target === wishModal) wishModal.classList.remove("open"); });
+
+    // Fireworks + Stars Canvas
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0;
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const stars = Array.from({ length: 90 }, () => ({
+      x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4, p: Math.random() * Math.PI * 2
+    }));
+    const colors = ["#ffd166", "#ff6b9d", "#72efdd", "#fff5d6", "#ff9f43", "#c77dff"];
+    const particles = [];
+
+    function burst(x, y, count = 48) {
+      const baseColor = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = Math.random() * 4.5 + 1.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: Math.random() * 0.014 + 0.01,
+          size: Math.random() * 2.6 + 1.2,
+          color: Math.random() > 0.35 ? baseColor : "#fff8f0"
+        });
+      }
+      playPop(280 + Math.random() * 220);
+    }
+
+    canvas.addEventListener("pointerdown", (e) => burst(e.clientX, e.clientY, 52));
+    document.getElementById("boomBtn").addEventListener("click", () => {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => burst(W * (0.15 + Math.random() * 0.7), H * (0.15 + Math.random() * 0.45), 60), i * 190);
+      }
+    });
+
+    setInterval(() => {
+      if (particles.length < 180) {
+        burst(W * (0.15 + Math.random() * 0.7), H * (0.12 + Math.random() * 0.38), 36);
+      }
+    }, 2400);
+
+    function animate(t) {
+      ctx.fillStyle = "rgba(6, 9, 26, 0.22)";
+      ctx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        ctx.fillStyle = `rgba(255, 248, 230, ${0.35 + 0.55 * Math.sin(t * 0.002 + s.p)})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.055; p.vx *= 0.985; p.life -= p.decay;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
